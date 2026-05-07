@@ -1,2 +1,19 @@
 #!/bin/bash
-top -l 1 -n 0 | awk '/^CPU usage/ { gsub(/%/, "", $3); printf "%.0f%%", $3 }'
+# usage: cpu <green> <yellow> <red>
+green="${1:-#a6d189}"
+yellow="${2:-#e5c890}"
+red="${3:-#e78284}"
+
+pct=$(top -l 2 -n 0 | awk '/^CPU usage/ { gsub(/%/, "", $3); gsub(/%/, "", $5); u=$3; s=$5 } END { printf "%.0f", u + s }')
+
+cores=$(sysctl -n hw.activecpu)
+load=$(sysctl -n vm.loadavg | awk '{print $2}')
+
+# Pressure: load avg as % of cores. <70% green, 70-100% yellow, >100% red.
+ratio=$(awk -v l="$load" -v c="$cores" 'BEGIN { printf "%.0f", l / c * 100 }')
+if   [ "$ratio" -gt 100 ]; then color="$red"
+elif [ "$ratio" -ge 70 ];  then color="$yellow"
+else                            color="$green"
+fi
+
+printf "#[fg=%s]󰓅 %s%%" "$color" "$pct"

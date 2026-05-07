@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 
-if [[ "$(yabai -m query --spaces --display | jq -r 'map(select(."has-focus" == true))[-1].windows[0]')" == "null" ]]; then
+if [ "$SENDER" = "front_app_switched" ]; then
+	sketchybar --set "$NAME" label="$INFO"
+elif [ -z "$(aerospace list-windows --workspace focused)" ]; then
 	sketchybar --set "$NAME" label=""
 else
-	sketchybar --set "$NAME" label="$INFO"
+	APP=$(aerospace list-windows --workspace focused --format '%{app-name}' | head -1)
+	sketchybar --set "$NAME" label="$APP"
 fi

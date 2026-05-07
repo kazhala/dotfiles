@@ -11,3 +11,4 @@ kustomize
 minikube
 redis
 terraform
+stern
