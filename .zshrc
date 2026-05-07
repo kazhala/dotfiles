@@ -159,6 +159,12 @@ export CARGO_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/cargo"
 export RUSTUP_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/rustup"
 (( $+commands[vivid] )) && export LS_COLORS="$(vivid generate catppuccin-frappe)"
 
+# -- BUN -----------------------------------------------------------------------
+
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+[ -s "$BUN_INSTALL/_bun" ] && source "$BUN_INSTALL/_bun"
+
 # -- BMUX ----------------------------------------------------------------------
 
 export BMUX_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/bmux"
@@ -327,7 +333,3 @@ bindkey "\ed" ffd-d-invoke
 # -- FINAL ---------------------------------------------------------------------
 
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-[[ ! $(command -v nix) && -e "/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh" ]] && source "/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh"
-
-# License Vault URL for activation of Jetbrains products at Canva
-export JETBRAINS_LICENSE_SERVER=https://canva.fls.jetbrains.com/
