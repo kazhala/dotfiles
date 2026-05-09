@@ -252,9 +252,9 @@ _fzf_compgen_dir() {
 }
 
 # activate fzf keybindings
-[[ -f "$HOME/.fzf.zsh" ]] && source "$HOME/.fzf.zsh"
 export FZF_COMPLETION_TRIGGER=''
 export FZF_PREVIEW_COMMAND='cat {}'
+(( $+commands[fzf] )) && source <(fzf --zsh)
 
 # -- FUNCTIONS -----------------------------------------------------------------
 
