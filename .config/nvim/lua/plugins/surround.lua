@@ -1,6 +1,6 @@
 return {
   'kylechui/nvim-surround',
-  keys = { 'ys', 'ds', 'cs', { 'S', mode = 'v' } },
+  lazy = false,
   config = function()
     require('nvim-surround').setup()
   end,

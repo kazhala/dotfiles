@@ -27,7 +27,7 @@ function M.resize(direction, step)
 
   local windows = vim.tbl_filter(function(win)
     return vim.api.nvim_get_current_win() ~= win
-  end, vim.api.nvim_list_wins())
+  end, vim.api.nvim_tabpage_list_wins(0))
 
   local cur_position = vim.api.nvim_win_get_position(0)
 

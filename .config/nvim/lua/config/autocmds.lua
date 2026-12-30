@@ -35,7 +35,7 @@ vim.api.nvim_create_autocmd({ 'BufNew', 'BufEnter' }, {
   end,
 })
 
--- oil does not save cursor position on BufLeave, so returning from fzf or any
+-- oil does not save cursor position on BufLeave, so returning from a picker or any
 -- other window loses the position. save it into oil's own internal cache so
 -- its BufEnter handler can restore it normally.
 vim.api.nvim_create_autocmd('BufLeave', {
@@ -57,8 +57,8 @@ vim.api.nvim_create_autocmd('BufLeave', {
   end,
 })
 
--- show diagnostic float on cursor hold
-vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
+-- show diagnostic float on cursor hold. not while typing: it covers the completion menu
+vim.api.nvim_create_autocmd('CursorHold', {
   group = g.lsp,
   callback = function()
     vim.diagnostic.open_float()
@@ -104,7 +104,7 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- when selecting a qf entry, clean up any unnamed empty buffer that becomes hidden
+-- when selecting a quickfix or location list entry, clean up any unnamed empty buffer that becomes hidden
 vim.api.nvim_create_autocmd('FileType', {
   group = g.qf,
   pattern = 'qf',
@@ -114,14 +114,15 @@ vim.api.nvim_create_autocmd('FileType', {
       local has_named = false
       for _, buf in ipairs(vim.api.nvim_list_bufs()) do
         if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == '' then
-          if vim.api.nvim_buf_get_name(buf) == '' and not vim.bo[buf].modified then
+          if require('lib.buffer').is_empty(buf) then
             unnamed[#unnamed + 1] = buf
           else
             has_named = true
           end
         end
       end
-      vim.cmd(vim.fn.line('.') .. 'cc')
+      local is_loclist = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1].loclist == 1
+      vim.cmd(vim.fn.line('.') .. (is_loclist and 'll' or 'cc'))
       if not has_named then
         for _, buf in ipairs(unnamed) do
           if vim.api.nvim_buf_is_valid(buf) and #vim.fn.win_findbuf(buf) == 0 then
@@ -156,7 +157,7 @@ vim.api.nvim_create_autocmd('FileType', {
 vim.api.nvim_create_autocmd('TextYankPost', {
   group = g.yank,
   callback = function()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
@@ -188,3 +189,6 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   group = g.clear_cmd,
   callback = start_clear_timer,
 })
+
+-- before the plugins load, so it picks up the colorscheme's ColorScheme event
+require('lib.statusline').setup()

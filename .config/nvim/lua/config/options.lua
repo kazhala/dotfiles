@@ -62,8 +62,16 @@ local disabled_built_ins = {
   'logipat',
   'rrhelper',
   'spellfile_plugin',
-  'matchit',
 }
 for _, plugin in pairs(disabled_built_ins) do
   vim.g['loaded_' .. plugin] = 1
 end
+
+-- Neovim's python and go filetype files set their own ]m, ]] etc. on each buffer, which
+-- would override the treesitter versions in lua/plugins/treesitter.lua
+vim.g.no_python_maps = 1
+vim.g.no_go_maps = 1
+
+-- no plugin here is written in python. without this, opening a python file starts python to
+-- look for its neovim module
+vim.g.loaded_python3_provider = 0

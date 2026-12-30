@@ -6,15 +6,9 @@ local function open()
 
   -- on fresh startup there is exactly one listed buffer: the initial empty one.
   -- oil opens the selected file in a new buffer and hides the empty one rather
-  -- than reusing it (unlike fzf which does :edit in-place). wipe it so it
-  -- doesn't linger. guard with the single-buffer check to avoid touching any
+  -- than reusing it. wipe it so it doesn't linger. guard with the single-buffer check to avoid touching any
   -- unnamed buffers the user intentionally created later.
-  if
-    #vim.fn.getbufinfo({ buflisted = 1 }) == 1
-    and vim.api.nvim_buf_get_name(prev_buf) == ''
-    and not vim.bo[prev_buf].modified
-    and vim.bo[prev_buf].buftype == ''
-  then
+  if #vim.fn.getbufinfo({ buflisted = 1 }) == 1 and require('lib.buffer').is_empty(prev_buf) then
     vim.api.nvim_create_autocmd('BufHidden', {
       buffer = prev_buf,
       once = true,
@@ -48,6 +42,8 @@ return {
   config = function()
     require('oil').setup({
       columns = { 'icon', 'permissions' },
+      watch_for_changes = true,
+      delete_to_trash = true,
       float = { border = vim.g.floating_window_border },
       keymaps = {
         ['<C-b>'] = hide,

@@ -1,7 +1,5 @@
--- TODO: add build/test commands for bazel
-
 vim.api.nvim_create_user_command('LspClearLogs', function()
-  vim.fn.writefile({}, vim.lsp.get_log_path())
+  vim.fn.writefile({}, vim.lsp.log.get_filename())
   vim.notify('LSP logs cleared')
 end, { desc = 'Clear LSP log file' })
 

@@ -7,9 +7,6 @@ return {
     require('catppuccin').setup({
       flavour = 'frappe',
       no_italic = true,
-      integrations = {
-        barbar = true,
-      },
       custom_highlights = function(colors)
         return {
           -- hide end of buffer ~ characters
@@ -26,8 +23,6 @@ return {
           BufferInactiveWARN = { fg = colors.yellow, bg = colors.mantle },
           BufferVisibleERROR = { fg = colors.red, bg = colors.mantle },
           BufferVisibleWARN = { fg = colors.yellow, bg = colors.mantle },
-          BufferAlternateERROR = { fg = colors.red, bg = colors.mantle },
-          BufferAlternateWARN = { fg = colors.yellow, bg = colors.mantle },
         }
       end,
     })
